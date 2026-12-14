@@ -1,0 +1,230 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: transparent;
+    font-family: Arial, sans-serif;
+    color: white;
+    overflow: hidden;
+}
+
+.overlay {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    width: 320px;
+    height: 117px;
+
+    padding: 12px 16px;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    overflow: hidden;
+
+    contain: layout paint style;
+
+    background:
+        linear-gradient(#101010, #101010) padding-box,
+        linear-gradient(135deg, #80ff00, #009dff) border-box;
+}
+
+#icon {
+    width: 70px;
+    height: 85px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.info {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+}
+
+#name {
+    font-size: 26px;
+    font-weight: bold;
+    line-height: 1.1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 4px;
+}
+
+#id, #creator {
+    font-size: 22px;
+    font-weight: bold;
+    line-height: 1.1;
+    color: #dddddd;
+    margin-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="overlay">
+
+    <img id="icon"
+         src="icons/difficulty_00_btn_001.png">
+
+    <div class="info">
+        <div id="name">Waiting for level...</div>
+        <div id="id"></div>
+        <div id="creator"></div>
+    </div>
+
+</div>
+
+<script>
+"use strict";
+
+const difficultyIcons = Object.freeze({
+    "na": "difficulty_00_btn_001.png",
+    "n/a": "difficulty_00_btn_001.png",
+    "unrated": "difficulty_00_btn_001.png",
+    "easy": "difficulty_01_btn_001.png",
+    "normal": "difficulty_02_btn_001.png",
+    "hard": "difficulty_03_btn_001.png",
+    "harder": "difficulty_04_btn_001.png",
+    "insane": "difficulty_05_btn_001.png",
+    "demon": "difficulty_06_btn_001.png",
+    "hard demon": "difficulty_06_btn_001.png",
+    "easy demon": "difficulty_07_btn_001.png",
+    "medium demon": "difficulty_08_btn_001.png",
+    "insane demon": "difficulty_09_btn_001.png",
+    "extreme demon": "difficulty_10_btn_001.png",
+    "auto": "difficulty_auto_btn_001.png"
+});
+
+const nameElement = document.getElementById("name");
+const idElement = document.getElementById("id");
+const creatorElement = document.getElementById("creator");
+const iconElement = document.getElementById("icon");
+
+const DATA_PATH = "../GDLiveOverlay.txt";
+const UPDATE_INTERVAL = 1000;
+
+let lastData = "";
+let lastDifficulty = "";
+
+function adjustTextSize(element, maxSize, minSize) {
+
+    element.style.fontSize = maxSize + "px";
+
+    if (element.scrollWidth <= element.clientWidth) {
+        return;
+    }
+
+    let low = minSize;
+    let high = maxSize - 1;
+    let best = minSize;
+
+    while (low <= high) {
+
+        const middle = (low + high) >> 1;
+
+        element.style.fontSize = middle + "px";
+
+        if (element.scrollWidth <= element.clientWidth) {
+            best = middle;
+            low = middle + 1;
+        } else {
+            high = middle - 1;
+        }
+    }
+
+    element.style.fontSize = best + "px";
+}
+
+function updateText(element, value, maxSize, minSize) {
+
+    if (element.textContent === value) {
+        return;
+    }
+
+    element.textContent = value;
+
+    adjustTextSize(element, maxSize, minSize);
+}
+
+async function update() {
+
+    try {
+
+        const response = await fetch(
+            DATA_PATH + "?t=" + Date.now()
+        );
+
+        if (!response.ok) return;
+
+        const rawData = await response.text();
+
+        if (rawData === lastData) return;
+
+        const data = rawData.split(/\r?\n/);
+
+        if (
+            data.length < 4 ||
+            !data[0].trim() ||
+            !data[2].startsWith("ID: ") ||
+            !data[3].startsWith("By: ")
+        ) {
+            return;
+        }
+
+        updateText(nameElement, data[0], 26, 14);
+        updateText(idElement, data[2], 22, 14);
+        updateText(creatorElement, data[3], 22, 14);
+
+        const difficulty = data[1]
+            .trim()
+            .toLowerCase()
+            .replace(/^difficulty:\s*/, "");
+
+        if (difficulty !== lastDifficulty) {
+
+            const iconFile =
+                difficultyIcons[difficulty] ||
+                "difficulty_00_btn_001.png";
+
+            const iconPath = "icons/" + iconFile;
+
+            if (iconElement.getAttribute("src") !== iconPath) {
+                iconElement.src = iconPath;
+            }
+
+            lastDifficulty = difficulty;
+        }
+
+        lastData = rawData;
+
+    } catch (error) {
+        // Reintentar sin saturar la consola.
+    } finally {
+        setTimeout(update, UPDATE_INTERVAL);
+    }
+}
+
+adjustTextSize(nameElement, 26, 14);
+
+update();
+
+</script>
+
+</body>
+</html>
