@@ -1,17 +1,14 @@
 {
-	"geode": "6.1.0",
-	"gd": {
-		"win": "2.2091",
-		"android": "2.2091",
-		"mac": "2.2091",
-		"ios": "2.2091"
-	},
-	"id": "misael.gdliveoverlay",
-	"name": "GDLiveOverlay",
-	"version": "v1.0.0",
-	"developer": "Misael",
-	"description": "Automatically displays the current Geometry Dash level information in OBS.",
-	"dependencies": {
-		"geode.node-ids": ">=v1.23.3"
-	}
+    "geode": "6.1.0",
+    "gd": {
+        "win": "2.2091"
+    },
+    "id": "misael.gdliveoverlay",
+    "name": "GD Live Overlay",
+    "version": "v1.0.1",
+    "developer": "ImMisael",
+    "description": "Automatically displays the current Geometry Dash level information in OBS Studio.",
+    "links": {
+        "source": "https://github.com/kgrcr2tkyg-cpu/GD-Live-Overlay"
+    }
 }
