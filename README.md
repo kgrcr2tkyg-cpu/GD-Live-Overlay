@@ -1,9 +1,8 @@
-
 GD Live Overlay
 
 
 
-A real-time Geometry Dash overlay for OBS Studio.
+Display your current Geometry Dash level directly on your stream with OBS Studio.
 
 
 
@@ -13,17 +12,15 @@ Features
 
 \- Automatic level detection.
 
-\- Difficulty icons.
+\- Level name and difficulty icon.
 
-\- Level name and ID.
-
-\- Level creator.
+\- Level ID and creator.
 
 \- Automatic text resizing.
 
-\- Updates every second.
+\- Real-time updates.
 
-\- Compact green and blue design.
+\- Compact and clean design.
 
 
 
@@ -31,47 +28,35 @@ Compatibility
 
 
 
-\- Windows.
+\- Windows
 
-\- Geometry Dash with Geode.
-
-\- OBS Studio.
+\- OBS Studio
 
 
 
-Upcoming Features
+Coming Soon
 
 
 
 \- TikTok LIVE Studio support.
 
-\- Customizable overlay colors.
+\- Customizable colors.
 
-\- Additional customization options.
-
-
-
-Development Status
+\- More overlay customization options.
 
 
 
-\- Version: 1.0.0 Prototype
-
-\- Developer: 	ImMisael
+Development
 
 
 
-This prototype contains code generated with ChatGPT. It is not currently approved for distribution through the official Geode index.
+Developed by ImMisael.
 
 
 
-Original Geometry Dash assets are not included in this repository.
+Version 1.0.0 — Prototype.
 
 
 
-Disclaimer
-
-
-
-This is an unofficial project and is not affiliated with RobTop Games or Geode.
+This is an unofficial Geometry Dash mod.
 
