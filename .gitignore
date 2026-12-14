@@ -33,3 +33,6 @@ __pycache__/
 /icons/
 /GJ_GameSheet03-uhd.plist
 /GJ_GameSheet03-uhd.png
+/dist/
+/setup_build/
+/SetupOverlay.spec

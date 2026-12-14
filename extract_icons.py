@@ -1,40 +1,74 @@
+
 import plistlib
 import re
+import os
+import tkinter as tk
+from tkinter import filedialog, messagebox
 from pathlib import Path
 from PIL import Image
 
-base = Path(__file__).resolve().parent
+root = tk.Tk()
+root.withdraw()
 
-with open(base / "GJ_GameSheet03-uhd.plist", "rb") as f:
-    data = plistlib.load(f)
+try:
+    folder = filedialog.askdirectory(
+        title="Select your Geometry Dash folder"
+    )
 
-sheet = Image.open(
-    base / "GJ_GameSheet03-uhd.png"
-).convert("RGBA")
+    if not folder:
+        raise SystemExit
 
-output = base / "icons"
-output.mkdir(exist_ok=True)
+    resources = Path(folder)
 
-count = 0
+    if (resources / "Resources").is_dir():
+        resources = resources / "Resources"
 
-for name, frame in data["frames"].items():
+    plist = resources / "GJ_GameSheet03-uhd.plist"
+    png = resources / "GJ_GameSheet03-uhd.png"
 
-    if not name.startswith("difficulty_"):
-        continue
+    if not plist.is_file() or not png.is_file():
+        raise FileNotFoundError(
+            "Geometry Dash resources were not found."
+        )
 
-    rect = frame["textureRect"]
-    x, y, w, h = map(int, re.findall(r"-?\d+", rect))
+    output = Path(os.environ["USERPROFILE"]) / "MODOVERLAY" / "icons"
+    output.mkdir(parents=True, exist_ok=True)
 
-    if frame.get("textureRotated", False):
-        icon = sheet.crop((x, y, x + h, y + w))
-        icon = icon.transpose(Image.Transpose.ROTATE_90)
-    else:
-        icon = sheet.crop((x, y, x + w, y + h))
+    with open(plist, "rb") as f:
+        data = plistlib.load(f)
 
-    icon.save(output / name)
+    sheet = Image.open(png).convert("RGBA")
+    count = 0
 
-    print("Extraido:", name)
-    count += 1
+    for name, frame in data["frames"].items():
 
-print(f"\nTotal de iconos extraidos: {count}")
-print("Proceso terminado correctamente.")
+        if not re.fullmatch(r"difficulty_[a-zA-Z0-9_]+\.png", name):
+            continue
+
+        rect = frame["textureRect"]
+        x, y, w, h = map(int, re.findall(r"-?\d+", rect))
+
+        if frame.get("textureRotated", False):
+            icon = sheet.crop((x, y, x + h, y + w))
+            icon = icon.transpose(Image.Transpose.ROTATE_90)
+        else:
+            icon = sheet.crop((x, y, x + w, y + h))
+
+        icon.save(output / name)
+        count += 1
+
+    if count == 0:
+        raise RuntimeError("No difficulty icons were found.")
+
+    messagebox.showinfo(
+        "GD Live Overlay",
+        f"Installation successful!\n\n"
+        f"{count} icons extracted.\n\n"
+        f"Location:\n{output}"
+    )
+
+except Exception as e:
+    messagebox.showerror("GD Live Overlay", str(e))
+
+finally:
+    root.destroy()
